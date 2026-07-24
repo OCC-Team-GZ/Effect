@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS Animation & Effect Studio - Generator Efek Web</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Plus Jakarta Sans & Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            code: ['Fira Code', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Pattern backgrounds for preview box */
+    .bg-grid-pattern {
+      background-size: 24px 24px;
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    }
+    .bg-dots-pattern {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .bg-checker {
+      background-image: linear-gradient(45deg, #1e293b 25%, transparent 25%), 
+                        linear-gradient(-45deg, #1e293b 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #1e293b 75%), 
+                        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    /* Perspective container for 3D transforms */
+    .perspective-container {
+      perspective: 1000px;
+    }
+
+    /* Origin button active style */
+    .origin-btn.active {
+      background-color: rgba(99, 102, 241, 0.25);
+      border-color: #6366f1;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.4);
+    }
+    .origin-btn.active .dot-indicator {
+      background-color: #818cf8;
+      transform: scale(1.4);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- HEADER / NAVBAR -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-brand-500/20">
+          <i class="fa-solid fa-wand-magic-sparkles text-white text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight bg-gradient-to-r from-white via-slate-200 to-brand-100 bg-clip-text text-transparent">
+            CSS Effect Studio
+          </h1>
+          <p class="text-xs text-slate-400">Generator Efek CSS Kustom (Bugoy, Float, Slide, Rotasi)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="reset-btn" class="px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition flex items-center gap-2">
+          <i class="fa-solid fa-rotate-left"></i> Reset
+        </button>
+        <button onclick="toggleGuideModal(true)" class="px-3.5 py-1.5 text-xs font-semibold text-brand-100 bg-brand-600/20 border border-brand-500/30 hover:bg-brand-600/30 rounded-lg transition flex items-center gap-2">
+          <i class="fa-solid fa-book-open text-sm"></i> Panduan CSS
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER (2 COLUMNS) -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+    <!-- ==================== LEFT COLUMN: SETTINGS CONTROLS (5 COLS) ==================== -->
+    <section class="lg:col-span-5 space-y-6">
+
+      <!-- CONTROL CARD 1: EFEK & SELECTOR -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+          <h2 class="font-bold text-slate-200 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-brand-500"></i> Pilih Efek Animasi
+          </h2>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-brand-500/10 text-brand-400 border border-brand-500/20">Preset</span>
+        </div>
+
+        <!-- Pilih Kategori Efek -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Kategori Efek</label>
+          <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs">
+            <button type="button" onclick="setCategory('all')" id="cat-all" class="cat-btn active px-2 py-1.5 rounded-lg text-center font-medium transition text-white bg-brand-600">Semua</button>
+            <button type="button" onclick="setCategory('bugoy')" id="cat-bugoy" class="cat-btn px-2 py-1.5 rounded-lg text-center font-medium transition text-slate-400 hover:text-slate-200">Bugoy & Dasar</button>
+            <button type="button" onclick="setCategory('hover')" id="cat-hover" class="cat-btn px-2 py-1.5 rounded-lg text-center font-medium transition text-slate-400 hover:text-slate-200">Hover & Intro</button>
+          </div>
+        </div>
+
+        <!-- Dropdown Efek Utama -->
+        <div>
+          <label for="effect-select" class="block text-xs font-semibold text-slate-300 mb-1.5">Model Efek / Gerakan</label>
+          <div class="relative">
+            <select id="effect-select" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-200 focus:outline-none focus:border-brand-500 transition appearance-none cursor-pointer pr-10">
+              
+              <!-- Efek Dasar & Bugoy (Bunga Goyang) -->
+              <optgroup label="🌸 Efek Bugoy & Gerakan Dasar" id="group-bugoy">
+                <option value="geser-y" selected>Geser Naik Turun (--geser-y)</option>
+                <option value="geser-x">Geser Kiri Kanan (--geser-x)</option>
+                <option value="geser-diagonal">Geser Diagonal (--geser-x & --geser-y)</option>
+                <option value="bugoy-berayun">Bugoy - Goyang Berayun (--rotasi)</option>
+                <option value="bugoy-float-tilt">Bugoy - Float & Tilt (Naik Turun + Miring)</option>
+                <option value="bugoy-kembang">Bugoy - Kembang Kuncup (--skala)</option>
+                <option value="bugoy-ombak">Bugoy - Ombak Waves (--geser-x & --rotasi)</option>
+                <option value="bugoy-spin">Bugoy - Putar Melingkar (360° Spin)</option>
+              </optgroup>
+
+              <!-- Efek Continuous Loop Lainnya -->
+              <optgroup label="🔁 Continuous Loop / Animasi Berulang" id="group-loop">
+                <option value="bounce">Bounce (Membal Spring)</option>
+                <option value="pulse">Pulse (Detak/Denyut)</option>
+                <option value="wobble">Wobble (Goyang Gelombang)</option>
+                <option value="glow">Glow Pulse (Cahaya Binar)</option>
+                <option value="radar">Radar Wave (Pancar Gelombang)</option>
+              </optgroup>
+
+              <!-- Entrance & Hover -->
+              <optgroup label="✨ Entrance & Hover (Masuk / Sentuhan)" id="group-hover">
+                <option value="shake">Shake (Kocok / Getar)</option>
+                <option value="rubberband">Rubberband (Karet Melar)</option>
+                <option value="fade-in">Fade In (Muncul Perlahan)</option>
+                <option value="zoom-in">Zoom In (Membesar Masuk)</option>
+                <option value="flip-h">Flip Horizontal</option>
+                <option value="flip-v">Flip Vertical</option>
+                <option value="flip-h-3d">3D Flip Horizontal</option>
+                <option value="tilt-hover">3D Tilt Hover</option>
+              </optgroup>
+
+            </select>
+            <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none text-xs"></i>
+          </div>
+        </div>
+
+        <!-- Mode Selector & Trigger -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Selector CSS / Class</label>
+            <div class="relative">
+              <input type="text" id="class-name-input" value="selector" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-brand-300 focus:outline-none focus:border-brand-500 transition">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Mode Pemicu (Trigger)</label>
+            <select id="trigger-mode" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 focus:outline-none focus:border-brand-500 transition cursor-pointer">
+              <option value="always" selected>Selalu Aktif (Autoplay)</option>
+              <option value="hover">Saat Kursor Hover (:hover)</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CONTROL CARD 2: VARIABLE EFEK & GERAKAN -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+          <h2 class="font-bold text-slate-200 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-arrows-up-down-left-right text-emerald-500"></i> Variabel Gerakan
+          </h2>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Variables</span>
+        </div>
+
+        <!-- Dynamic Notice if effect has no sliders -->
+        <div id="no-slider-notice" class="hidden p-3 bg-slate-950 rounded-xl border border-slate-800/80 text-xs text-slate-400 text-center">
+          <i class="fa-solid fa-info-circle text-brand-400 mr-1"></i> Efek ini menggunakan kalkulasi gerakan standar bawaan CSS.
+        </div>
+
+        <!-- Slider --geser-y -->
+        <div id="wrapper-geser-y">
+          <div class="flex justify-between text-xs mb-1.5">
+            <label for="geser-y-slider" class="font-semibold text-slate-300">Jarak Atas-Bawah <code class="text-brand-300">(--geser-y)</code></label>
+            <span id="geser-y-val" class="font-mono text-emerald-400 font-bold">15px</span>
+          </div>
+          <input type="range" id="geser-y-slider" min="2" max="100" step="1" value="15" class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+        </div>
+
+        <!-- Slider --geser-x -->
+        <div id="wrapper-geser-x">
+          <div class="flex justify-between text-xs mb-1.5">
+            <label for="geser-x-slider" class="font-semibold text-slate-300">Jarak Kiri-Kanan <code class="text-brand-300">(--geser-x)</code></label>
+            <span id="geser-x-val" class="font-mono text-emerald-400 font-bold">15px</span>
+          </div>
+          <input type="range" id="geser-x-slider" min="2" max="100" step="1" value="15" class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+        </div>
+
+        <!-- Slider --rotasi -->
+        <div id="wrapper-rotasi">
+          <div class="flex justify-between text-xs mb-1.5">
+            <label for="rotasi-slider" class="font-semibold text-slate-300">Sudut Goyang / Rotasi <code class="text-brand-300">(--rotasi)</code></label>
+            <span id="rotasi-val" class="font-mono text-emerald-400 font-bold">12°</span>
+          </div>
+          <input type="range" id="rotasi-slider" min="1" max="90" step="1" value="12" class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+        </div>
+
+        <!-- Slider --skala -->
+        <div id="wrapper-skala">
+          <div class="flex justify-between text-xs mb-1.5">
+            <label for="skala-slider" class="font-semibold text-slate-300">Skala Perbesaran <code class="text-brand-300">(--skala)</code></label>
+            <span id="skala-val" class="font-mono text-emerald-400 font-bold">1.1x</span>
+          </div>
+          <input type="range" id="skala-slider" min="1.0" max="2.0" step="0.05" value="1.1" class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+        </div>
+
+        <!-- 3x3 GRID BUTTONS UNTUK TITIK TUMPU (TRANSFORM ORIGIN) -->
+        <div class="pt-2 border-t border-slate-800/80">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <label class="font-semibold text-slate-300">Titik Tumpu <code class="text-brand-300">(transform-origin)</code></label>
+            <span id="origin-val-display" class="font-mono text-emerald-400 font-bold text-[11px]">center center</span>
+          </div>
+
+          <!-- Grid 3 x 3 Buttons -->
+          <div class="grid grid-cols-3 gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800 w-full max-w-[240px] mx-auto">
+            <!-- Row 1: Top -->
+            <button type="button" onclick="setOrigin('top left')" data-origin="top left" title="Top Left (Atas Kiri)" class="origin-btn h-10 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 flex items-center justify-center transition group">
+              <span class="dot-indicator w-2.5 h-2.5 rounded-full bg-slate-600 group-hover:bg-brand-400 transition-all"></span>
+            </button>
+            <button type="button" onclick="setOrigin('top center')" data-origin="top center" title="Top Center (Atas Tengah)" class="origin-btn h-10 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 flex items-center justify-center transition group">
+              <span class="dot-indicator w-2.5 h-2.5 rounded-full bg-slate-600 group-hover:bg-brand-400 transition-all"></span>
+            </button>
+            <button type="button" onclick="setOrigin('top right')" data-origin="top right" title="Top Right (Atas Kanan)" class="origin-btn h-10 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 flex items-center justify-center transition group">
+              <span class="dot-indicator w-2.5 h-2.5 rounded-full bg-slate-600 group-hover:bg-brand-400 transition-all"></span>
+            </button>
+            
+            <!-- Row 2: Center -->
+            <button type="button" onclick="setOrigin('center left')" data-origin="center left" title="Center Left (Tengah Kiri)" class="origin-btn h-10 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 flex items-center justify-center transition group">
+              <span class="dot-indicator w-2.5 h-2.5 rounded-full bg-slate-600 group-hover:bg-brand-400 transition-all"></span>
+            </button>
+            <button type="button" onclick="setOrigin('center center')" data-origin="center center" title="Center Center (Tengah Pusat)" class="origin-btn active h-10 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 flex items-center justify-center transition group">
+              <span class="dot-indicator w-2.5 h-2.5 rounded-full bg-slate-600 group-hover:bg-brand-400 transition-all"></span>
+            </button>
+            <button type="button" onclick="setOrigin('center right')" data-origin="center right" title="Center Right (Tengah Kanan)" class="origin-btn h-10 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 flex items-center justify-center transition group">
+              <span class="dot-indicator w-2.5 h-2.5 rounded-full bg-slate-600 group-hover:bg-brand-400 transition-all"></span>
+            </button>
+
+            <!-- Row 3: Bottom -->
+            <button type="button" onclick="setOrigin('bottom left')" data-origin="bottom left" title="Bottom Left (Bawah Kiri)" class="origin-btn h-10 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 flex items-center justify-center transition group">
+              <span class="dot-indicator w-2.5 h-2.5 rounded-full bg-slate-600 group-hover:bg-brand-400 transition-all"></span>
+            </button>
+            <button type="button" onclick="setOrigin('bottom center')" data-origin="bottom center" title="Bottom Center (Bawah Tengah / Tangkai Bugoy)" class="origin-btn h-10 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 flex items-center justify-center transition group">
+              <span class="dot-indicator w-2.5 h-2.5 rounded-full bg-slate-600 group-hover:bg-brand-400 transition-all"></span>
+            </button>
+            <button type="button" onclick="setOrigin('bottom right')" data-origin="bottom right" title="Bottom Right (Bawah Kanan)" class="origin-btn h-10 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 flex items-center justify-center transition group">
+              <span class="dot-indicator w-2.5 h-2.5 rounded-full bg-slate-600 group-hover:bg-brand-400 transition-all"></span>
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-500 text-center mt-2">Pilih posisi titik tumpu engsel gerakan objek.</p>
+        </div>
+      </div>
+
+      <!-- CONTROL CARD 3: KECEPATAN & DURASI -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+          <h2 class="font-bold text-slate-200 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-stopwatch text-amber-500"></i> Waktu & Kecepatan
+          </h2>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">Timing</span>
+        </div>
+
+        <!-- Speed / Duration -->
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <label for="speed-slider" class="font-semibold text-slate-300">Durasi Kecepatan Animasi</label>
+            <span id="speed-val" class="font-mono text-amber-400 font-bold">2.5 s</span>
+          </div>
+          <input type="range" id="speed-slider" min="0.1" max="10.0" step="0.1" value="2.5" class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-amber-500">
+        </div>
+
+        <!-- Easing & Iteration -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="easing-select" class="block text-xs font-semibold text-slate-300 mb-1.5">Gaya Gerakan (Easing)</label>
+            <select id="easing-select" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-200 focus:outline-none focus:border-brand-500 transition cursor-pointer">
+              <option value="linear" selected>linear (Rata / Konstan)</option>
+              <option value="ease-in-out">ease-in-out (Lembut Halus)</option>
+              <option value="ease">ease (Biasa)</option>
+              <option value="cubic-bezier(0.68, -0.55, 0.27, 1.55)">cubic-bounce (Membal Spring)</option>
+            </select>
+          </div>
+          <div>
+            <label for="iteration-select" class="block text-xs font-semibold text-slate-300 mb-1.5">Pengulangan (Loop)</label>
+            <select id="iteration-select" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-200 focus:outline-none focus:border-brand-500 transition cursor-pointer">
+              <option value="infinite" selected>Terus Menerus (Infinite)</option>
+              <option value="1">1 Kali</option>
+              <option value="2">2 Kali</option>
+              <option value="3">3 Kali</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== RIGHT COLUMN: PREVIEW & CSS CODE (7 COLS) ==================== -->
+    <section class="lg:col-span-7 space-y-6">
+
+      <!-- LIVE PREVIEW BOX -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col space-y-4">
+        
+        <!-- Preview Header & Tool Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h2 class="font-bold text-slate-200 text-sm">Live Preview Tampilan</h2>
+          </div>
+
+          <!-- Element Selector Tabs (Bunga/Dekorasi, Gambar, Card, Button) -->
+          <div class="flex items-center gap-1 p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs">
+            <button type="button" onclick="setPreviewElement('flower')" id="btn-elem-flower" class="elem-tab active px-2.5 py-1 rounded-lg text-white font-medium transition flex items-center gap-1.5 bg-brand-600">
+              <i class="fa-solid fa-leaf text-xs"></i> Elemen Bugoy
+            </button>
+            <button type="button" onclick="setPreviewElement('image')" id="btn-elem-image" class="elem-tab px-2.5 py-1 rounded-lg text-slate-400 font-medium transition hover:text-white flex items-center gap-1.5">
+              <i class="fa-regular fa-image text-xs"></i> Gambar
+            </button>
+            <button type="button" onclick="setPreviewElement('card')" id="btn-elem-card" class="elem-tab px-2.5 py-1 rounded-lg text-slate-400 font-medium transition hover:text-white flex items-center gap-1.5">
+              <i class="fa-regular fa-id-card text-xs"></i> Kartu
+            </button>
+            <button type="button" onclick="setPreviewElement('button')" id="btn-elem-button" class="elem-tab px-2.5 py-1 rounded-lg text-slate-400 font-medium transition hover:text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-square-check text-xs"></i> Tombol
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Background Selector Toolbar -->
+        <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+          <span class="text-[11px] font-medium"><i class="fa-solid fa-palette text-slate-500 mr-1"></i> Background Canvas:</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="setCanvasBg('grid')" title="Grid Dark" class="w-5 h-5 rounded-md border border-slate-700 bg-slate-900 focus:ring-2 ring-brand-500"></button>
+            <button onclick="setCanvasBg('dots')" title="Dots Pattern" class="w-5 h-5 rounded-md border border-slate-700 bg-slate-800 focus:ring-2 ring-brand-500"></button>
+            <button onclick="setCanvasBg('checker')" title="Transparan Checkered" class="w-5 h-5 rounded-md border border-slate-700 bg-slate-950 focus:ring-2 ring-brand-500"></button>
+            <button onclick="setCanvasBg('light')" title="Terang (Light)" class="w-5 h-5 rounded-md border border-slate-300 bg-slate-100 focus:ring-2 ring-brand-500"></button>
+            <button onclick="setCanvasBg('gradient')" title="Gradient Aesthetic" class="w-5 h-5 rounded-md border border-slate-700 bg-gradient-to-br from-indigo-900 via-purple-950 to-slate-950 focus:ring-2 ring-brand-500"></button>
+          </div>
+        </div>
+
+        <!-- PREVIEW DISPLAY CANVAS -->
+        <div id="preview-canvas" class="relative w-full h-80 sm:h-96 rounded-2xl bg-slate-950 border border-slate-800 bg-grid-pattern flex items-center justify-center p-6 overflow-hidden perspective-container transition-all">
+          
+          <!-- Helper hover banner if mode is hover -->
+          <div id="hover-notice" class="hidden absolute top-3 left-1/2 -translate-x-1/2 bg-brand-500/20 border border-brand-500/40 text-brand-200 text-[11px] font-medium px-3 py-1 rounded-full backdrop-blur-md flex items-center gap-1.5 animate-bounce">
+            <i class="fa-solid fa-hand-pointer text-xs"></i> Arahkan kursor ke elemen untuk melihat animasi
+          </div>
+
+          <!-- TARGET 1: ELEMEN BUGOY (Bunga / Ornamen Undangan) -->
+          <div id="target-flower" class="preview-target transition-all duration-300">
+            <div class="relative flex flex-col items-center">
+              <img src="https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=400&q=80" 
+                   alt="Flower Ornament Bugoy" 
+                   class="w-44 h-44 sm:w-52 sm:h-52 object-cover rounded-full border-4 border-amber-300/30 shadow-2xl pointer-events-auto cursor-pointer"
+                   onerror="this.src='https://placehold.co/400x400/312e81/ffffff?text=Flower+Ornament'">
+            </div>
+          </div>
+
+          <!-- TARGET 2: GAMBAR KUSTOM -->
+          <div id="target-image" class="preview-target hidden transition-all duration-300">
+            <img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=400&q=80" 
+                 alt="Preview Artwork" 
+                 class="w-48 h-48 sm:w-56 sm:h-56 object-cover rounded-2xl shadow-2xl border-2 border-slate-700/50 pointer-events-auto cursor-pointer"
+                 onerror="this.src='https://placehold.co/400x400/1e1b4b/ffffff?text=Demo+Image'">
+          </div>
+
+          <!-- TARGET 3: KARTU (CARD) -->
+          <div id="target-card" class="preview-target hidden transition-all duration-300">
+            <div class="w-64 bg-slate-800/90 border border-slate-700 rounded-2xl p-5 shadow-2xl backdrop-blur-lg">
+              <div class="w-10 h-10 rounded-xl bg-brand-500/20 border border-brand-500/40 flex items-center justify-center text-brand-400 mb-3">
+                <i class="fa-solid fa-sparkles text-lg"></i>
+              </div>
+              <h3 class="font-bold text-slate-100 text-sm mb-1">Kartu Informasi Elegan</h3>
+              <p class="text-xs text-slate-400 leading-relaxed mb-4">Kartu interaktif dengan animasi gerak CSS kustom.</p>
+              <span class="inline-block px-3 py-1 bg-brand-600 text-white font-semibold text-[11px] rounded-lg">Selengkapnya &rarr;</span>
+            </div>
+          </div>
+
+          <!-- TARGET 4: TOMBOL (BUTTON) -->
+          <div id="target-button" class="preview-target hidden transition-all duration-300">
+            <button class="px-6 py-3.5 bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-brand-500/30 border border-white/10 flex items-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i> Kirim Pesan
+            </button>
+          </div>
+
+          <!-- NEW TARGET 5: CANVAS ELEMENT -->
+          <div id="target-canvas" class="preview-target hidden w-full h-full transition-all duration-300">
+            <canvas id="studio-canvas" class="w-full h-full rounded-xl border-2 border-dashed border-slate-700"></canvas>
+          </div>
+
+        </div>
+
+        <!-- Animation Control Footer -->
+        <div class="flex items-center justify-between gap-3 pt-2">
+           <button id="toggle-anim-btn" class="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition">
+             <i id="anim-btn-icon" class="fa-solid fa-pause text-amber-400"></i>
+             <span id="anim-btn-text">Hentikan Animasi</span>
+           </button>
+        </div>
+
+      </div>
+
+      <!-- GENERATED CSS CODE BOX -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+          <div>
+            <h2 class="font-bold text-slate-200 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-code text-purple-400"></i> Hasil Kode CSS
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Siap dicopy-paste ke file CSS atau Style Tag web kamu</p>
+          </div>
+
+          <button id="copy-btn" class="px-4 py-2 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-brand-500/25 border border-white/10 transition active:scale-95 flex items-center gap-2">
+            <i class="fa-regular fa-copy text-sm"></i> <span>Salin Kode CSS</span>
+          </button>
+        </div>
+
+        <!-- Syntax Code Display Area -->
+        <div class="relative group">
+          <pre class="bg-slate-950 border border-slate-800/80 rounded-xl p-4 text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed max-h-80"><code id="css-code-output">/* Generating CSS code... */</code></pre>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-slate-900/40 py-6 mt-8 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      <p>© 2026 CSS Effect Studio. Tool Pembuat Efek & Animasi Web Interaktif.</p>
+    </div>
+  </footer>
+
+  <!-- GENERIC CSS GUIDE MODAL -->
+  <div id="guide-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 relative">
+      <button onclick="toggleGuideModal(false)" class="absolute right-4 top-4 text-slate-400 hover:text-white text-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-brand-600/20 border border-brand-500/30 flex items-center justify-center text-brand-400">
+          <i class="fa-solid fa-code text-xl"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-100 text-base">Panduan Pemasangan CSS</h3>
+          <p class="text-xs text-slate-400">Langkah mudah memasang kode CSS di web kamu</p>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300">
+        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+          <h4 class="font-bold text-slate-200">1. Di File HTML/Website:</h4>
+          <p class="text-slate-400 text-[11px]">Tempelkan kode di dalam tag <code class="text-brand-300 font-mono">&lt;style&gt;</code> pada bagian <code class="text-brand-300 font-mono">&lt;head&gt;</code> atau simpan di file <code class="text-brand-300 font-mono">style.css</code> kamu.</p>
+        </div>
+
+        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+          <h4 class="font-bold text-slate-200">2. Menggunakan Class Name:</h4>
+          <p class="text-slate-400 text-[11px]">Tambahkan nama class (default: <code class="text-brand-300 font-mono">selector</code>) ke kolom CSS Class pada elemen gambar/bunga kamu.</p>
+        </div>
+      </div>
+
+      <button onclick="toggleGuideModal(false)" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs rounded-xl transition">
+        Mengerti
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION FOR COPY -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl font-medium text-xs flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50">
+    <i class="fa-solid fa-circle-check text-base"></i>
+    <span>Kode CSS berhasil disalin ke clipboard!</span>
+  </div>
+
+  <!-- DYNAMIC INJECTED CSS FOR PREVIEW EFEK -->
+  <style id="dynamic-animation-style">
+    /* Dynamic CSS generated via JS will be injected here */
+  </style>
+
+  <!-- JAVASCRIPT APP LOGIC -->
+  <script>
+    // --- EFFECT PRESETS & CONFIGURATION MAP ---
+    // Every effect has its tailored controls and optimal initial default values
+    const effectPresets = {
+      'geser-y': { geserY: 15, speed: 2.5, origin: 'center center', controls: ['y'] },
+      'geser-x': { geserX: 15, speed: 2.5, origin: 'center center', controls: ['x'] },
+      'geser-diagonal': { geserX: 15, geserY: 15, speed: 2.5, origin: 'center center', controls: ['x', 'y'] },
+      'bugoy-berayun': { rotasi: 12, speed: 2.5, origin: 'bottom center', controls: ['rot'] },
+      'bugoy-float-tilt': { geserY: 15, rotasi: 8, speed: 2.8, origin: 'bottom center', controls: ['y', 'rot'] },
+      'bugoy-kembang': { skala: 1.12, speed: 2.2, origin: 'center center', controls: ['ska'] },
+      'bugoy-ombak': { geserX: 20, rotasi: 10, speed: 3.0, origin: 'bottom center', controls: ['x', 'rot'] },
+      'bugoy-spin': { speed: 6.0, origin: 'center center', controls: [] },
+      'bounce': { geserY: 25, speed: 1.8, origin: 'bottom center', controls: ['y'] },
+      'pulse': { skala: 1.2, speed: 1.5, origin: 'center center', controls: ['ska'] },
+      'wobble': { rotasi: 15, speed: 1.5, origin: 'center center', controls: ['rot'] },
+      'glow': { speed: 2.0, origin: 'center center', controls: [] },
+      'radar': { speed: 2.0, origin: 'center center', controls: [] },
+      'shake': { geserX: 10, speed: 0.8, origin: 'center center', controls: ['x'] },
+      'rubberband': { speed: 1.2, origin: 'center center', controls: [] },
+      'fade-in': { geserY: 30, speed: 1.0, origin: 'center center', controls: ['y'] },
+      'zoom-in': { speed: 0.8, origin: 'center center', controls: [] },
+      'flip-h-3d': { speed: 2.5, origin: 'center center', controls: [] },
+      'tilt-hover': { rotasi: 15, speed: 2.0, origin: 'center center', controls: ['rot'] }
+    };
+
+    // --- STATE VARIABLES ---
+    const state = {
+      effect: 'geser-y',
+      trigger: 'always',
+      selectorName: 'selector',
+      geserY: 15,
+      geserX: 15,
+      rotasi: 12,
+      skala: 1.1,
+      origin: 'center center',
+      speed: 2.5,
+      easing: 'linear',
+      iteration: 'infinite',
+      activeTarget: 'flower',
+      canvasBg: 'grid',
+      isAnimating: true
+    };
+
+    // --- SET TRANSFORM ORIGIN VIA 3x3 GRID BUTTONS ---
+    function setOrigin(originValue) {
+      state.origin = originValue;
+      
+      // Update active visual button state
+      const buttons = document.querySelectorAll('.origin-btn');
+      buttons.forEach(btn => {
+        if (btn.getAttribute('data-origin') === originValue) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      // Update text display
+      document.getElementById('origin-val-display').textContent = originValue;
+      
+      updateApp();
+    }
+
+    // --- APPLY PRESET PARAMETERS WHEN EFFECT CHANGES ---
+    function applyEffectPreset(effectName) {
+      const preset = effectPresets[effectName];
+      if (!preset) return;
+
+      if (preset.geserY !== undefined) {
+        state.geserY = preset.geserY;
+        document.getElementById('geser-y-slider').value = preset.geserY;
+        document.getElementById('geser-y-val').textContent = `${preset.geserY}px`;
+      }
+      if (preset.geserX !== undefined) {
+        state.geserX = preset.geserX;
+        document.getElementById('geser-x-slider').value = preset.geserX;
+        document.getElementById('geser-x-val').textContent = `${preset.geserX}px`;
+      }
+      if (preset.rotasi !== undefined) {
+        state.rotasi = preset.rotasi;
+        document.getElementById('rotasi-slider').value = preset.rotasi;
+        document.getElementById('rotasi-val').textContent = `${preset.rotasi}°`;
+      }
+      if (preset.skala !== undefined) {
+        state.skala = preset.skala;
+        document.getElementById('skala-slider').value = preset.skala;
+        document.getElementById('skala-val').textContent = `${preset.skala}x`;
+      }
+      if (preset.speed !== undefined) {
+        state.speed = preset.speed;
+        document.getElementById('speed-slider').value = preset.speed;
+        document.getElementById('speed-val').textContent = `${preset.speed} s`;
+      }
+      if (preset.origin !== undefined) {
+        setOrigin(preset.origin);
+      }
+    }
+
+    // --- MAIN ENGINE: GENERATE CLEAN CSS CODE WITH CUSTOM VARIABLES ---
+    function generateCSS() {
+      const selName = state.selectorName.trim() || 'selector';
+      const formattedSelector = selName.startsWith('.') || selName.startsWith('#') || selName.includes(':') 
+        ? selName 
+        : `.${selName}`;
+
+      const keyframeName = `${selName.replace(/[^a-zA-Z0-9_-]/g, '') || 'anim'}-keyframes`;
+      const animDeclaration = `${keyframeName} ${state.speed}s ${state.easing} ${state.iteration}`;
+
+      let selectorBlock = '';
+      let keyframesBlock = '';
+
+      let targetRule = formattedSelector;
+      if (state.trigger === 'hover') {
+        targetRule += `:hover`;
+      }
+
+      // Build CSS based on selected effect
+      switch (state.effect) {
+        case 'geser-y':
+          selectorBlock = `${targetRule} {
+  --geser-y: ${state.geserY}px;
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: translateY(calc(var(--geser-y) * -1)); }
+  50%  { transform: translateY(var(--geser-y)); }
+  100% { transform: translateY(calc(var(--geser-y) * -1)); }
+}`;
+          break;
+
+        case 'geser-x':
+          selectorBlock = `${targetRule} {
+  --geser-x: ${state.geserX}px;
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: translateX(calc(var(--geser-x) * -1)); }
+  50%  { transform: translateX(var(--geser-x)); }
+  100% { transform: translateX(calc(var(--geser-x) * -1)); }
+}`;
+          break;
+
+        case 'geser-diagonal':
+          selectorBlock = `${targetRule} {
+  --geser-x: ${state.geserX}px;
+  --geser-y: ${state.geserY}px;
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: translate(calc(var(--geser-x) * -1), calc(var(--geser-y) * -1)); }
+  50%  { transform: translate(var(--geser-x), var(--geser-y)); }
+  100% { transform: translate(calc(var(--geser-x) * -1), calc(var(--geser-y) * -1)); }
+}`;
+          break;
+
+        case 'bugoy-berayun':
+          selectorBlock = `${targetRule} {
+  --rotasi: ${state.rotasi}deg;
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: rotate(calc(var(--rotasi) * -1)); }
+  50%  { transform: rotate(var(--rotasi)); }
+  100% { transform: rotate(calc(var(--rotasi) * -1)); }
+}`;
+          break;
+
+        case 'bugoy-float-tilt':
+          selectorBlock = `${targetRule} {
+  --geser-y: ${state.geserY}px;                /* jarak naik turun */
+  --rotasi: ${state.rotasi}deg;               /* miring rotasi */
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: translateY(calc(var(--geser-y) * -1)) rotate(calc(var(--rotasi) * -1)); }
+  50%  { transform: translateY(var(--geser-y)) rotate(var(--rotasi)); }
+  100% { transform: translateY(calc(var(--geser-y) * -1)) rotate(calc(var(--rotasi) * -1)); }
+}`;
+          break;
+
+        case 'bugoy-kembang':
+          selectorBlock = `${targetRule} {
+  --skala: ${state.skala};                  /* tingkat kembang kuncup */
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(var(--skala)); }
+}`;
+          break;
+
+        case 'bugoy-ombak':
+          selectorBlock = `${targetRule} {
+  --geser-x: ${state.geserX}px;                /* geser ombak horizontal */
+  --rotasi: ${state.rotasi}deg;               /* sudut goyang */
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: translateX(calc(var(--geser-x) * -1)) rotate(calc(var(--rotasi) * -1)); }
+  50%  { transform: translateX(var(--geser-x)) rotate(var(--rotasi)); }
+  100% { transform: translateX(calc(var(--geser-x) * -1)) rotate(calc(var(--rotasi) * -1)); }
+}`;
+          break;
+
+        case 'bugoy-spin':
+          selectorBlock = `${targetRule} {
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}`;
+          break;
+
+        case 'bounce':
+          selectorBlock = `${targetRule} {
+  --geser-y: ${state.geserY}px;                /* tinggi pantulan membal */
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(calc(var(--geser-y) * -1.8)); }
+  60% { transform: translateY(calc(var(--geser-y) * -0.8)); }
+}`;
+          break;
+
+        case 'pulse':
+          selectorBlock = `${targetRule} {
+  --skala: ${state.skala};                  /* perbesaran pulse */
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(var(--skala)); }
+  100% { transform: scale(1); }
+}`;
+          break;
+
+        case 'wobble':
+          selectorBlock = `${targetRule} {
+  --rotasi: ${state.rotasi}deg;               /* guncangan wobble */
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: translateX(0%) rotate(0deg); }
+  15%  { transform: translateX(-15%) rotate(calc(var(--rotasi) * -1)); }
+  30%  { transform: translateX(12%) rotate(calc(var(--rotasi) * 0.8)); }
+  45%  { transform: translateX(-10%) rotate(calc(var(--rotasi) * -0.6)); }
+  60%  { transform: translateX(6%) rotate(calc(var(--rotasi) * 0.4)); }
+  100% { transform: translateX(0%) rotate(0deg); }
+}`;
+          break;
+
+        case 'glow':
+          selectorBlock = `${targetRule} {
+  will-change: filter;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(99, 102, 241, 0.3)); }
+  50%      { filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.9)); }
+}`;
+          break;
+
+        case 'radar':
+          selectorBlock = `${targetRule} {
+  border-radius: 9999px;
+  will-change: box-shadow;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+  70%  { box-shadow: 0 0 0 25px rgba(99, 102, 241, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+}`;
+          break;
+
+        case 'shake':
+          selectorBlock = `${targetRule} {
+  --geser-x: ${state.geserX}px;                /* guncangan shake */
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(calc(var(--geser-x) * -1)); }
+  20%, 40%, 60%, 80% { transform: translateX(var(--geser-x)); }
+}`;
+          break;
+
+        case 'rubberband':
+          selectorBlock = `${targetRule} {
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: scale3d(1, 1, 1); }
+  30%  { transform: scale3d(1.25, 0.75, 1); }
+  40%  { transform: scale3d(0.75, 1.25, 1); }
+  50%  { transform: scale3d(1.15, 0.85, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}`;
+          break;
+
+        case 'fade-in':
+          selectorBlock = `${targetRule} {
+  --geser-y: ${state.geserY}px;                /* jarak muncul fade */
+  will-change: opacity, transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { opacity: 0; transform: translateY(var(--geser-y)); }
+  100% { opacity: 1; transform: translateY(0); }
+}`;
+          break;
+
+        case 'zoom-in':
+          selectorBlock = `${targetRule} {
+  will-change: opacity, transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { opacity: 0; transform: scale(0.3); }
+  100% { opacity: 1; transform: scale(1); }
+}`;
+          break;
+
+        case 'flip-h-3d':
+          selectorBlock = `${targetRule} {
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(360deg); }
+}`;
+          break;
+
+        case 'flip-h':
+          selectorBlock = `${targetRule} {
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: scaleX(1); }
+  50%  { transform: scaleX(-1); }
+  100% { transform: scaleX(1); }
+}`;
+          break;
+
+        case 'flip-v':
+          selectorBlock = `${targetRule} {
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%   { transform: scaleY(1); }
+  50%  { transform: scaleY(-1); }
+  100% { transform: scaleY(1); }
+}`;
+          break;
+
+        case 'tilt-hover':
+          selectorBlock = `${targetRule} {
+  --rotasi: ${state.rotasi}deg;
+  transform-origin: ${state.origin};
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%, 100% { transform: rotateX(0deg) rotateY(0deg); }
+  50%      { transform: rotateX(var(--rotasi)) rotateY(calc(var(--rotasi) * -1)); }
+}`;
+          break;
+
+        default:
+          selectorBlock = `${targetRule} {
+  will-change: transform;
+  animation: ${animDeclaration};
+}`;
+          keyframesBlock = `@keyframes ${keyframeName} {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}`;
+      }
+
+      const fullCSS = selectorBlock + '\n\n' + keyframesBlock;
+
+      return {
+        fullCSS,
+        selectorName: selName
+      };
+    }
+
+    // --- UPDATE PREVIEW & INJECT CSS ---
+    function updateApp() {
+      const { fullCSS, selectorName } = generateCSS();
+
+      // Inject generated CSS into dynamic style tag
+      const styleTag = document.getElementById('dynamic-animation-style');
+      styleTag.innerHTML = fullCSS;
+
+      // Update text code output display
+      document.getElementById('css-code-output').textContent = fullCSS;
+
+      // Apply target class to active element
+      const cleanClassName = selectorName.replace(/[^a-zA-Z0-9_-]/g, '') || 'selector';
+      const targets = document.querySelectorAll('.preview-target > *');
+      targets.forEach(el => {
+        el.className = el.className.replace(/\b(selector|[a-zA-Z0-9_-]+-keyframes)\b/g, '').trim();
+        if (state.isAnimating) {
+          el.classList.add(cleanClassName);
+        }
+      });
+
+      // Toggle Hover notice visibility
+      const hoverNotice = document.getElementById('hover-notice');
+      if (state.trigger === 'hover') {
+        hoverNotice.classList.remove('hidden');
+      } else {
+        hoverNotice.classList.add('hidden');
+      }
+
+      // Update control visibility based on selected effect
+      updateControlVisibility();
+    }
+
+    function updateControlVisibility() {
+      const wrapY = document.getElementById('wrapper-geser-y');
+      const wrapX = document.getElementById('wrapper-geser-x');
+      const wrapRot = document.getElementById('wrapper-rotasi');
+      const wrapSka = document.getElementById('wrapper-skala');
+      const noSliderNotice = document.getElementById('no-slider-notice');
+
+      const preset = effectPresets[state.effect] || { controls: [] };
+      const controls = preset.controls || [];
+
+      const showY = controls.includes('y');
+      const showX = controls.includes('x');
+      const showRot = controls.includes('rot');
+      const showSka = controls.includes('ska');
+
+      wrapY.style.display = showY ? 'block' : 'none';
+      wrapX.style.display = showX ? 'block' : 'none';
+      wrapRot.style.display = showRot ? 'block' : 'none';
+      wrapSka.style.display = showSka ? 'block' : 'none';
+
+      if (!showY && !showX && !showRot && !showSka) {
+        noSliderNotice.classList.remove('hidden');
+      } else {
+        noSliderNotice.classList.add('hidden');
+      }
+    }
+
+    // --- EVENT LISTENERS & BINDINGS ---
+    function initEventListeners() {
+      // Effect Selector
+      document.getElementById('effect-select').addEventListener('change', (e) => {
+        state.effect = e.target.value;
+        applyEffectPreset(state.effect);
+        updateApp();
+      });
+
+      // Trigger Mode
+      document.getElementById('trigger-mode').addEventListener('change', (e) => {
+        state.trigger = e.target.value;
+        updateApp();
+      });
+
+      // Class/Selector Input
+      document.getElementById('class-name-input').addEventListener('input', (e) => {
+        state.selectorName = e.target.value;
+        updateApp();
+      });
+
+      // Variable Sliders
+      document.getElementById('geser-y-slider').addEventListener('input', (e) => {
+        state.geserY = parseInt(e.target.value, 10);
+        document.getElementById('geser-y-val').textContent = `${state.geserY}px`;
+        updateApp();
+      });
+
+      document.getElementById('geser-x-slider').addEventListener('input', (e) => {
+        state.geserX = parseInt(e.target.value, 10);
+        document.getElementById('geser-x-val').textContent = `${state.geserX}px`;
+        updateApp();
+      });
+
+      document.getElementById('rotasi-slider').addEventListener('input', (e) => {
+        state.rotasi = parseInt(e.target.value, 10);
+        document.getElementById('rotasi-val').textContent = `${state.rotasi}°`;
+        updateApp();
+      });
+
+      document.getElementById('skala-slider').addEventListener('input', (e) => {
+        state.skala = parseFloat(e.target.value).toFixed(2);
+        document.getElementById('skala-val').textContent = `${state.skala}x`;
+        updateApp();
+      });
+
+      // Speed Slider
+      document.getElementById('speed-slider').addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value).toFixed(1);
+        document.getElementById('speed-val').textContent = `${state.speed} s`;
+        updateApp();
+      });
+
+      // Easing Select
+      document.getElementById('easing-select').addEventListener('change', (e) => {
+        state.easing = e.target.value;
+        updateApp();
+      });
+
+      // Iteration Select
+      document.getElementById('iteration-select').addEventListener('change', (e) => {
+        state.iteration = e.target.value;
+        updateApp();
+      });
+
+      // Copy Code Button
+      document.getElementById('copy-btn').addEventListener('click', copyCSS);
+
+      // Reset Button
+      document.getElementById('reset-btn').addEventListener('click', resetForm);
+
+      // Play / Pause Animation
+      document.getElementById('toggle-anim-btn').addEventListener('click', toggleAnimation);
+    }
+
+    // --- HELPER FUNCTIONS ---
+    function copyCSS() {
+      const { fullCSS } = generateCSS();
+      
+      const dummy = document.createElement('textarea');
+      document.body.appendChild(dummy);
+      dummy.value = fullCSS;
+      dummy.select();
+      document.execCommand('copy');
+      document.body.removeChild(dummy);
+
+      // Show Toast Notification
+      const toast = document.getElementById('toast');
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2500);
+    }
+
+    function resetForm() {
+      state.effect = 'geser-y';
+      state.trigger = 'always';
+      state.selectorName = 'selector';
+      state.easing = 'linear';
+      state.iteration = 'infinite';
+      state.isAnimating = true;
+
+      // Reset inputs UI
+      document.getElementById('effect-select').value = 'geser-y';
+      document.getElementById('trigger-mode').value = 'always';
+      document.getElementById('class-name-input').value = 'selector';
+      document.getElementById('easing-select').value = 'linear';
+      document.getElementById('iteration-select').value = 'infinite';
+
+      applyEffectPreset('geser-y');
+      updateApp();
+    }
+
+    function setCategory(cat) {
+      const btns = document.querySelectorAll('.cat-btn');
+      btns.forEach(b => {
+        b.classList.remove('text-white', 'bg-brand-600');
+        b.classList.add('text-slate-400');
+      });
+
+      const activeBtn = document.getElementById(`cat-${cat}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-400');
+        activeBtn.classList.add('text-white', 'bg-brand-600');
+      }
+
+      const grpBugoy = document.getElementById('group-bugoy');
+      const grpLoop = document.getElementById('group-loop');
+      const grpHover = document.getElementById('group-hover');
+
+      if (cat === 'bugoy') {
+        grpBugoy.style.display = '';
+        grpLoop.style.display = 'none';
+        grpHover.style.display = 'none';
+      } else if (cat === 'hover') {
+        grpBugoy.style.display = 'none';
+        grpLoop.style.display = 'none';
+        grpHover.style.display = '';
+      } else {
+        grpBugoy.style.display = '';
+        grpLoop.style.display = '';
+        grpHover.style.display = '';
+      }
+    }
+
+    function setPreviewElement(type) {
+      state.activeTarget = type;
+      const tabs = document.querySelectorAll('.elem-tab');
+      tabs.forEach(t => {
+        t.classList.remove('active', 'text-white', 'bg-brand-600');
+        t.classList.add('text-slate-400');
+      });
+
+      const activeTab = document.getElementById(`btn-elem-${type}`);
+      if (activeTab) {
+        activeTab.classList.remove('text-slate-400');
+        activeTab.classList.add('active', 'text-white', 'bg-brand-600');
+      }
+
+      // Toggle visible targets
+      const targets = ['flower', 'image', 'card', 'button', 'canvas'];
+      targets.forEach(t => {
+        const el = document.getElementById(`target-${t}`);
+        if (t === type) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      if (type === 'canvas') initCanvasAnimation();
+
+      updateApp();
+    }
+
+    // Simple Canvas Animation logic
+    function initCanvasAnimation() {
+      const canvas = document.getElementById('studio-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      
+      let angle = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#6366f1';
+        ctx.beginPath();
+        ctx.arc(canvas.width/2 + Math.cos(angle) * 50, canvas.height/2 + Math.sin(angle) * 50, 20, 0, Math.PI*2);
+        ctx.fill();
+        angle += 0.05;
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function setCanvasBg(bgType) {
+      const canvas = document.getElementById('preview-canvas');
+      canvas.className = 'relative w-full h-80 sm:h-96 rounded-2xl border border-slate-800 flex items-center justify-center p-6 overflow-hidden perspective-container transition-all ';
+
+      if (bgType === 'grid') canvas.classList.add('bg-slate-950', 'bg-grid-pattern');
+      else if (bgType === 'dots') canvas.classList.add('bg-slate-900', 'bg-dots-pattern');
+      else if (bgType === 'checker') canvas.classList.add('bg-checker');
+      else if (bgType === 'light') canvas.classList.add('bg-slate-100', 'border-slate-300');
+      else if (bgType === 'gradient') canvas.classList.add('bg-gradient-to-br', 'from-indigo-950', 'via-purple-950', 'to-slate-950');
+    }
+
+    function toggleAnimation() {
+      state.isAnimating = !state.isAnimating;
+      const icon = document.getElementById('anim-btn-icon');
+      const text = document.getElementById('anim-btn-text');
+
+      if (state.isAnimating) {
+        icon.className = 'fa-solid fa-pause text-amber-400';
+        text.textContent = 'Hentikan Animasi';
+      } else {
+        icon.className = 'fa-solid fa-play text-emerald-400';
+        text.textContent = 'Jalankan Animasi';
+      }
+      updateApp();
+    }
+
+    function toggleGuideModal(show) {
+      const modal = document.getElementById('guide-modal');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    // Launch on DOM Ready
+    window.addEventListener('DOMContentLoaded', () => {
+      initEventListeners();
+      applyEffectPreset('geser-y');
+      updateApp();
+    });
+  </script>
+</body>
+</html>
